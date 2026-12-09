@@ -852,7 +852,7 @@ resolve_triage_model() {
     return 0
   fi
   case "$CLI" in
-    agy|agy-google) printf '%s\n' "Gemini 3.8 Flash (Medium)" ;;
+    agy|agy-google) printf '%s\n' "Gemini 4 Hydrogen (Medium)" ;;
     agy-other)      printf '%s\n' "Claude Sonnet 4.6 (Thinking)" ;;
     codex)          codex_model_alias "$(spend_tier_to_model economy)" ;;
     hermes)         printf '%s\n' "$RESOLVED_MODEL" ;;
@@ -1268,7 +1268,7 @@ process_offer() {
       elif [[ "$CLI" == "agy-other" ]]; then
         worker_args+=(--model "Claude Sonnet 4.6 (Thinking)")
       else
-        worker_args+=(--model "Gemini 3.8 Flash (Medium)")
+        worker_args+=(--model "Gemini 4 Hydrogen (Medium)")
       fi
       # Increase print timeout to 15 minutes for complex multi-step evaluations
       worker_args+=(--print-timeout 15m)
