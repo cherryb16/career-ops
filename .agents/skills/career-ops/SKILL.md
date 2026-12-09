@@ -272,6 +272,13 @@ Agent(
 
 For `apply` (with Playwright), ask the worker to return the role title and employer it found (and any agency the posting came through) alongside its result. The interactive parent then applies **Session Title** from those values, after any agency confirmation has resolved. The worker never renames anything itself.
 
-For `scan` and `pipeline`, put the `found` and `remaining` definitions from **Session Title** in the worker prompt, since the worker reads the mode file and not this router. Ask the worker to return both counts alongside its result. A `scan` worker also returns the URLs of the postings still counted, and a `pipeline` worker, when one posting remains, also returns its role, employer and whether it was evaluated or is on hold. Give a `pipeline` worker that follows a scan the scan's `found` and the URLs it counted, so the counter keeps one denominator and moves only when one of those postings is removed. The interactive parent renames from those values; the worker never renames anything itself.
+For `scan` and `pipeline`, put the `found` and `remaining` definitions from **Session Title** in the worker prompt, since the worker reads the mode file and not this router. Ask the worker to return both counts alongside its result. A `scan` worker also returns the URLs of the postings still counted, and a `pipeline` worker, when one posting remains, also returns its role, employer and whether it was evaluated or is on hold. Give a `pipeline` worker that follows a scan the scan's `found` and the URLs it counted, so the counter keeps one denominator and moves only when one of those postings is removed.
 
 Execute the instructions from the loaded mode file.
+
+---
+
+## Overnight run quirks (learned the hard way)
+
+- The liveness subprocess is capped at 6,000,000 ms (100 min) no matter how many pending URLs there are. Past roughly 500 pending URLs it dies with `ETIMEDOUT` and the log shows `liveness error: spawnSync node ETIMEDOUT`; the tally is 0 active / 0 expired / 0 uncertain and the workflow continues to batch. A completed summary with 0 liveness means the sweep was cut, not that every posting was alive. Raise the cap or split the URL list if the backlog grows.
+- `rebuildBatchInputFromPending` marks a pipeline entry "already stated" if its URL appears ANYWHERE in `batch/batch-state.tsv`, including rows still `pending`. `resetNonTerminalBatchRows` rewrites those rows to `pending` with `-` timestamps, so they stay excluded and the offers are never re-evaluated. After an overnight run, compare pipeline-pending URLs against batch-state `pending` rows; a large overlap (hundreds) is a stranded backlog, not a live one. Clear or terminal those rows before the next run if you want them evaluated.

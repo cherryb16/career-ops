@@ -32,6 +32,7 @@
     {
       "name": "agy",
       "cli": "agy",
+      "model": "Gemini 4 Hydrogen (Medium)",
       "parallel": 2,
       "enabled": true
     }
